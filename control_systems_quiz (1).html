@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Control Systems — Study Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=JetBrains+Mono:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0c0d10;
+    --bg-panel: #14161b;
+    --bg-elevated: #1c1f25;
+    --bg-soft: #232730;
+    --line: #2d323c;
+    --line-soft: #1f232a;
+    --text: #e8e4dc;
+    --text-dim: #9aa0aa;
+    --text-faint: #5d646e;
+    --amber: #e8a04a;
+    --amber-bright: #f5b65d;
+    --amber-soft: rgba(232, 160, 74, 0.12);
+    --teal: #5fcfb8;
+    --teal-bright: #74e0c8;
+    --teal-soft: rgba(95, 207, 184, 0.12);
+    --crimson: #e26b6b;
+    --crimson-soft: rgba(226, 107, 107, 0.12);
+    --priority: #d4a574;
+    --serif: 'Fraunces', Georgia, serif;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: var(--serif);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse at top right, rgba(232, 160, 74, 0.05), transparent 50%),
+      radial-gradient(ellipse at bottom left, rgba(95, 207, 184, 0.04), transparent 50%),
+      linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  }
+
+  .grain::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    z-index: 1;
+  }
+
+  .shell {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ─────────────  HEADER  ───────────── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border: 1.5px solid var(--amber);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-mark::before {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 1.5px;
+    background: var(--amber);
+    transform: rotate(-30deg);
+  }
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 12px var(--amber);
+    right: -3px;
+    top: -1px;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-style: italic;
+  }
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-faint);
+    margin-top: 4px;
+  }
+
+  .header-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-align: right;
+  }
+  .header-meta-line {
+    display: block;
+  }
+  .header-meta strong {
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  /* ─────────────  HOME / MODE SELECT  ───────────── */
+  .home-hero {
+    padding: 24px 0 48px;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--amber);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--amber);
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(40px, 6.5vw, 68px);
+    font-weight: 300;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    margin-bottom: 18px;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--amber);
+  }
+  .hero-sub {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 560px;
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 12px;
+  }
+  @media (max-width: 920px) {
+    .mode-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 680px) {
+    .mode-grid { grid-template-columns: 1fr; }
+  }
+
+  .mode-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 26px 26px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    font-family: var(--serif);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 240px;
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .mode-card:hover {
+    border-color: var(--amber);
+    background: var(--bg-elevated);
+    transform: translateY(-2px);
+  }
+  .mode-card:hover::before { opacity: 1; }
+
+  .mode-card.priority {
+    border-color: rgba(232, 160, 74, 0.4);
+    background: linear-gradient(135deg, var(--bg-panel) 60%, rgba(232, 160, 74, 0.06));
+  }
+  .mode-card.priority::after {
+    content: 'PRIORITY';
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border: 1px solid rgba(232, 160, 74, 0.3);
+    padding: 4px 8px;
+    border-radius: 2px;
+  }
+
+  .mode-card.drill {
+    border-color: rgba(226, 107, 107, 0.4);
+    background: linear-gradient(135deg, var(--bg-panel) 60%, rgba(226, 107, 107, 0.05));
+  }
+  .mode-card.drill .mode-name em { color: var(--crimson); }
+  .mode-card.drill::after {
+    content: 'YOUR MISTAKES';
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--crimson);
+    background: var(--crimson-soft);
+    border: 1px solid rgba(226, 107, 107, 0.3);
+    padding: 4px 8px;
+    border-radius: 2px;
+  }
+  .mode-card.drill:hover { border-color: var(--crimson); }
+  .mode-card.disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .mode-card.disabled::after {
+    content: 'EMPTY POOL';
+    color: var(--text-faint);
+    background: var(--bg-soft);
+    border-color: var(--line);
+  }
+
+  .mode-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 16px;
+  }
+  .mode-name {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .mode-name em {
+    font-style: italic;
+    color: var(--amber);
+  }
+  .mode-desc {
+    color: var(--text-dim);
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin-bottom: 22px;
+    flex-grow: 1;
+  }
+  .mode-stats {
+    display: flex;
+    gap: 24px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line);
+    font-family: var(--mono);
+  }
+  .mode-stat {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .mode-stat strong {
+    display: block;
+    font-size: 22px;
+    color: var(--text);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    margin-top: 2px;
+    font-family: var(--serif);
+  }
+
+  /* ─────────────  QUIZ SCREEN  ───────────── */
+  .quiz-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .quiz-bar-left, .quiz-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .stat-pill {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .stat-pill strong {
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--text);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .stat-pill.correct strong { color: var(--teal); }
+  .stat-pill.wrong strong { color: var(--crimson); }
+
+  .progress-track {
+    height: 2px;
+    background: var(--line-soft);
+    border-radius: 0;
+    overflow: hidden;
+    margin-bottom: 36px;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--amber-bright));
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .question-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 36px 38px 32px;
+    position: relative;
+    animation: cardIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 680px) {
+    .question-card { padding: 26px 22px 22px; }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  .q-meta-tag {
+    background: var(--bg-soft);
+    padding: 4px 9px;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+  }
+  .q-meta-tag.priority {
+    color: var(--amber);
+    border-color: rgba(232, 160, 74, 0.3);
+    background: var(--amber-soft);
+  }
+  .q-meta-num {
+    color: var(--text-dim);
+  }
+
+  .q-text {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+  @media (max-width: 680px) {
+    .q-text { font-size: 20px; }
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+  }
+
+  .option {
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .option:hover:not(.locked) {
+    border-color: var(--amber);
+    background: var(--bg-soft);
+    transform: translateX(2px);
+  }
+
+  .option-letter {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    width: 24px;
+    height: 24px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-weight: 500;
+    transition: all 0.18s ease;
+  }
+  .option:hover:not(.locked) .option-letter {
+    color: var(--amber);
+    border-color: var(--amber);
+  }
+
+  .option-text { flex: 1; }
+
+  .option.correct {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+  }
+  .option.correct .option-letter {
+    background: var(--teal);
+    color: var(--bg-deep);
+    border-color: var(--teal);
+  }
+  .option.wrong {
+    border-color: var(--crimson);
+    background: var(--crimson-soft);
+  }
+  .option.wrong .option-letter {
+    background: var(--crimson);
+    color: var(--bg-deep);
+    border-color: var(--crimson);
+  }
+  .option.dim {
+    opacity: 0.4;
+  }
+  .option.locked { cursor: default; }
+
+  .feedback {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border-radius: 3px;
+    border-left: 2px solid var(--teal);
+    background: var(--teal-soft);
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    animation: fadeIn 0.3s ease;
+  }
+  .feedback.wrong {
+    border-left-color: var(--crimson);
+    background: var(--crimson-soft);
+  }
+  .feedback strong {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .feedback.wrong strong { color: var(--crimson); }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 12px 22px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .btn:hover { border-color: var(--text-dim); background: var(--bg-soft); }
+
+  .btn-primary {
+    background: var(--amber);
+    color: var(--bg-deep);
+    border-color: var(--amber);
+  }
+  .btn-primary:hover {
+    background: var(--amber-bright);
+    border-color: var(--amber-bright);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(232, 160, 74, 0.3);
+  }
+  .btn-ghost { color: var(--text-faint); }
+  .btn-ghost:hover { color: var(--text); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ─────────────  RESULTS SCREEN  ───────────── */
+  .results-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 48px 44px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  @media (max-width: 680px) {
+    .results-card { padding: 36px 24px; }
+  }
+  .results-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 18px;
+  }
+  .results-score {
+    font-family: var(--serif);
+    font-size: clamp(72px, 14vw, 128px);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+  .results-score em {
+    font-style: italic;
+    color: var(--amber);
+    font-weight: 300;
+  }
+  .results-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--line);
+    margin: 22px auto;
+  }
+  .results-pct {
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .results-msg {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-style: italic;
+    color: var(--text-dim);
+    margin: 18px auto 0;
+    max-width: 460px;
+    line-height: 1.55;
+  }
+
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    margin: 36px 0;
+    border: 1px solid var(--line);
+  }
+  .results-stat {
+    background: var(--bg-panel);
+    padding: 22px 12px;
+  }
+  .results-stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+  .results-stat-value {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--text);
+  }
+  .results-stat-value.correct { color: var(--teal); }
+  .results-stat-value.wrong { color: var(--crimson); }
+
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .missed-section {
+    margin-top: 36px;
+    text-align: left;
+  }
+  .missed-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .missed-item {
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--line-soft);
+    font-family: var(--serif);
+  }
+  .missed-item:last-child { border-bottom: none; }
+  .missed-q {
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+  .missed-num {
+    font-family: var(--mono);
+    color: var(--amber);
+    margin-right: 8px;
+    font-size: 12px;
+  }
+  .missed-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    padding-left: 4px;
+  }
+  .missed-row { display: flex; gap: 8px; align-items: flex-start; }
+  .missed-row-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    padding-top: 2px;
+    width: 70px;
+  }
+  .missed-row-tag.you { color: var(--crimson); }
+  .missed-row-tag.ans { color: var(--teal); }
+  .missed-row-text { color: var(--text-dim); }
+
+  .hidden { display: none !important; }
+
+  /* ─────────────  HOME TOOLBAR (history button)  ───────────── */
+  .home-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--line-soft);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .home-toolbar-stats {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .home-toolbar-stat strong {
+    color: var(--text);
+    font-weight: 500;
+    margin-right: 6px;
+  }
+  .home-toolbar-stat strong.crimson { color: var(--crimson); }
+  .home-toolbar-stat strong.teal { color: var(--teal); }
+  .toolbar-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .toolbar-btn:hover {
+    color: var(--text);
+    border-color: var(--text-dim);
+    background: var(--bg-soft);
+  }
+
+  /* ─────────────  MODAL  ───────────── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 9, 12, 0.75);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: cardIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .modal-head {
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .modal-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.01em;
+  }
+  .modal-title em { color: var(--amber); font-style: normal; font-family: var(--mono); font-size: 13px; margin-left: 8px; letter-spacing: 0.15em; }
+  .modal-close {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 16px;
+    transition: all 0.18s;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--text-dim); background: var(--bg-soft); }
+  .modal-body {
+    padding: 20px 26px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-foot {
+    padding: 16px 26px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .modal-foot-info {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .history-empty {
+    text-align: center;
+    padding: 40px 20px;
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--text-faint);
+    font-size: 16px;
+  }
+
+  .history-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1.2fr auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--line-soft);
+    font-family: var(--serif);
+  }
+  .history-row:last-child { border-bottom: none; }
+  @media (max-width: 580px) {
+    .history-row { grid-template-columns: 1fr 1fr; }
+  }
+  .history-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+  .history-mode {
+    font-size: 14px;
+    color: var(--text);
+  }
+  .history-mode-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-left: 8px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: var(--bg-soft);
+    color: var(--text-faint);
+  }
+  .history-mode-tag.cumulative { color: var(--amber); background: var(--amber-soft); }
+  .history-mode-tag.priority { color: var(--amber); background: var(--amber-soft); }
+  .history-mode-tag.drill { color: var(--crimson); background: var(--crimson-soft); }
+  .history-mode-tag.missed { color: var(--text-dim); background: var(--bg-soft); }
+  .history-score {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .history-pct {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+    min-width: 55px;
+  }
+  .history-pct.high { color: var(--teal); }
+  .history-pct.mid { color: var(--amber); }
+  .history-pct.low { color: var(--crimson); }
+  .history-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    text-align: right;
+  }
+
+  .danger-btn {
+    background: transparent;
+    border: 1px solid rgba(226, 107, 107, 0.4);
+    color: var(--crimson);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .danger-btn:hover { background: var(--crimson-soft); }
+
+
+  .footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+</style>
+</head>
+<body class="grain">
+<div class="shell">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <span class="brand-title">Study Console</span>
+        <span class="brand-sub">Control Systems · v1.0</span>
+      </div>
+    </div>
+    <div class="header-meta" id="headerMeta">
+      <span class="header-meta-line">7 quizzes loaded</span>
+      <span class="header-meta-line"><strong>70 questions ready</strong></span>
+    </div>
+  </header>
+
+  <!-- ===========  HOME  =========== -->
+  <section id="screenHome">
+    <div class="home-hero">
+      <div class="hero-eyebrow">Select study mode</div>
+      <h1 class="hero-title">Drill the <em>signal</em>,<br>tune the response.</h1>
+      <p class="hero-sub">Two study tracks compiled from your quiz history. Questions and answer choices reshuffle on every run, so you'll learn the concepts — not the positions.</p>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="cumulative">
+        <div class="mode-tag">Mode 01 / Comprehensive</div>
+        <div class="mode-name"><em>Cumulative</em><br>Review</div>
+        <div class="mode-desc">All seven quizzes, fully shuffled. Best for full-coverage studying when you want every concept on the table.</div>
+        <div class="mode-stats">
+          <div class="mode-stat">Questions<strong>70</strong></div>
+          <div class="mode-stat">Quizzes<strong>7</strong></div>
+          <div class="mode-stat">Coverage<strong>100%</strong></div>
+        </div>
+      </button>
+
+      <button class="mode-card priority" data-mode="priority">
+        <div class="mode-tag">Mode 02 / Focused</div>
+        <div class="mode-name"><em>Last Three</em><br>Quizzes</div>
+        <div class="mode-desc">Routh-Hurwitz, design specs, P/PI/PID, and state-space — the priority material flagged for emphasis. Shuffled.</div>
+        <div class="mode-stats">
+          <div class="mode-stat">Questions<strong>30</strong></div>
+          <div class="mode-stat">Quizzes<strong>3</strong></div>
+          <div class="mode-stat">Weight<strong>×2</strong></div>
+        </div>
+      </button>
+
+      <button class="mode-card drill" data-mode="drill" id="modeCardDrill">
+        <div class="mode-tag">Mode 03 / Targeted</div>
+        <div class="mode-name"><em>Drill</em><br>Past Mistakes</div>
+        <div class="mode-desc">Only questions you've gotten wrong before. Get one right and it leaves the pool — get it wrong and it stays for next time.</div>
+        <div class="mode-stats">
+          <div class="mode-stat">In pool<strong id="drillCount">0</strong></div>
+          <div class="mode-stat">Saved<strong>across<br>sessions</strong></div>
+        </div>
+      </button>
+    </div>
+
+    <div class="home-toolbar">
+      <div class="home-toolbar-stats">
+        <span class="home-toolbar-stat">Sessions completed: <strong id="tbSessions">0</strong></span>
+        <span class="home-toolbar-stat">Mistake pool: <strong class="crimson" id="tbPool">0</strong></span>
+        <span class="home-toolbar-stat">Best streak: <strong class="teal" id="tbBest">—</strong></span>
+      </div>
+      <button class="toolbar-btn" id="btnOpenHistory">View History →</button>
+    </div>
+  </section>
+
+  <!-- ===========  HISTORY MODAL  =========== -->
+  <div id="historyModal" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-labelledby="historyTitle">
+      <div class="modal-head">
+        <div class="modal-title" id="historyTitle">Attempt history <em>· LOG</em></div>
+        <button class="modal-close" id="btnCloseHistory" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="historyBody">
+        <div class="history-empty">No attempts logged yet.</div>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-foot-info" id="historyFootInfo">— Stored locally on this device —</span>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="toolbar-btn" id="btnExport">Export Backup</button>
+          <button class="toolbar-btn" id="btnImport">Import / Sync</button>
+          <button class="danger-btn" id="btnClearPool">Clear Pool</button>
+          <button class="danger-btn" id="btnClearHistory">Clear History</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========  IMPORT MODAL  =========== -->
+  <div id="importModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:540px;" role="dialog">
+      <div class="modal-head">
+        <div class="modal-title">Import progress <em>· MERGE</em></div>
+        <button class="modal-close" id="btnCloseImport" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-family:var(--serif); font-size:14.5px; color:var(--text-dim); line-height:1.55; margin-bottom:16px;">
+          Paste a backup from another device below. Your existing progress on this device will be <em>merged</em>, not replaced — mistake pools combine, and history entries dedupe.
+        </p>
+        <textarea id="importText" placeholder='Paste JSON backup here…' style="
+          width:100%; min-height:180px; background:var(--bg-deep); border:1px solid var(--line);
+          border-radius:3px; padding:14px; color:var(--text); font-family:var(--mono);
+          font-size:11px; resize:vertical; outline:none;"
+          onfocus="this.style.borderColor='var(--amber)'" onblur="this.style.borderColor='var(--line)'"></textarea>
+        <div id="importStatus" style="margin-top:12px; font-family:var(--mono); font-size:11px; letter-spacing:0.1em; min-height:14px;"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-foot-info">Merges with existing data on this device</span>
+        <button class="btn btn-primary" id="btnApplyImport" style="font-size:11px; padding:10px 18px;">Apply Merge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========  QUIZ  =========== -->
+  <section id="screenQuiz" class="hidden">
+    <div class="quiz-bar">
+      <div class="quiz-bar-left">
+        <div class="stat-pill">Q <strong id="qCurrent">1</strong> <span style="opacity:0.4">/</span> <strong id="qTotal">70</strong></div>
+      </div>
+      <div class="quiz-bar-right">
+        <div class="stat-pill correct">Correct <strong id="statCorrect">0</strong></div>
+        <div class="stat-pill wrong">Missed <strong id="statWrong">0</strong></div>
+        <button class="btn btn-ghost" id="btnExit" style="padding:8px 14px; font-size:10px;">Exit</button>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <article class="question-card">
+      <div class="q-meta">
+        <span class="q-meta-tag" id="metaQuiz">Quiz 1</span>
+        <span class="q-meta-tag" id="metaTopic">Topic</span>
+        <span class="q-meta-num" id="metaNum">— Q1 of original quiz</span>
+      </div>
+      <h2 class="q-text" id="qText">Loading…</h2>
+      <ul class="options-list" id="optionsList"></ul>
+      <div class="feedback hidden" id="feedback"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-ghost" id="btnSkip">Skip →</button>
+        <button class="btn btn-primary hidden" id="btnNext">Next Question →</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===========  RESULTS  =========== -->
+  <section id="screenResults" class="hidden">
+    <div class="results-card">
+      <div class="results-eyebrow">Session complete</div>
+      <div class="results-score"><span id="resCorrect">0</span><em>/</em><span id="resTotal">70</span></div>
+      <div class="results-divider"></div>
+      <div class="results-pct" id="resPct">0%</div>
+      <p class="results-msg" id="resMsg">—</p>
+
+      <div class="results-stats">
+        <div class="results-stat">
+          <div class="results-stat-label">Correct</div>
+          <div class="results-stat-value correct" id="resStatCorrect">0</div>
+        </div>
+        <div class="results-stat">
+          <div class="results-stat-label">Missed</div>
+          <div class="results-stat-value wrong" id="resStatWrong">0</div>
+        </div>
+        <div class="results-stat">
+          <div class="results-stat-label">Time</div>
+          <div class="results-stat-value" id="resStatTime">0:00</div>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn btn-primary" id="btnRetryAll">Retry Same Mode</button>
+        <button class="btn" id="btnRetryMissed">Drill Missed Only</button>
+        <button class="btn" id="btnHome">Switch Mode</button>
+      </div>
+
+      <div class="missed-section hidden" id="missedSection">
+        <div class="missed-title">— Missed questions for review</div>
+        <div id="missedList"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Control Systems Engineering</span>
+    <span id="footerStatus">— Ready —</span>
+  </footer>
+</div>
+
+<script>
+/* ====================  QUESTION BANK  ==================== */
+const QUESTIONS = [
+  // ─────────── QUIZ 1 — Jan 15 — Intro ───────────
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:1,
+    q:"Which of the following best defines a control system?",
+    options:[
+      "A system that always operates without feedback",
+      "A system that produces outputs without inputs",
+      "A system that regulates outputs to achieve desired objectives",
+      "A system that only uses sensors"], correct:2 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:2,
+    q:"Which of the following is an example of an input to a control system?",
+    options:["Steering wheel angle","Vehicle position","Engine speed","Room temperature"], correct:0 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:3,
+    q:"Which of the following is a real-world example of a closed-loop control system?",
+    options:["Washing machine with fixed wash time","Manual light switch","Microwave oven timer","Cruise control in a car"], correct:3 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:4,
+    q:"What is the primary disadvantage of an open-loop control system?",
+    options:["It requires sensors","It cannot correct for disturbances","It is expensive","It always becomes unstable"], correct:1 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:5,
+    q:"Which feature distinguishes a closed-loop control system from an open-loop system?",
+    options:["Lower cost","Higher speed","Simplicity","Feedback"], correct:3 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:6,
+    q:"In an automobile idle-speed control system, which of the following acts as a disturbance?",
+    options:["Desired idle speed","Engine speed","Air-conditioning load","Throttle angle"], correct:2 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:7,
+    q:"Which of the following is an advantage of feedback in control systems?",
+    options:["Reduced effect of noise and disturbances","Increased sensitivity to parameter changes","Reduced system accuracy","Elimination of system dynamics"], correct:0 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:8,
+    q:"Which statement about linear systems is correct?",
+    options:["Linear systems exist perfectly in real life","Linear systems are idealized models for analysis","Linear systems are always unstable","Linear systems cannot be controlled"], correct:1 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:9,
+    q:"Which of the following best describes a time-varying system?",
+    options:["A system that uses feedback","A system that is nonlinear","A system whose output changes with time","A system whose parameters change with time"], correct:3 },
+  { quiz:1, qLabel:"Quiz 1 · Jan 15", topic:"Intro", priority:false, num:10,
+    q:"Why are digital control systems often preferred in modern applications?",
+    options:["They are less susceptible to noise","They are immune to disturbances","They are always simpler","They do not require feedback"], correct:0 },
+
+  // ─────────── QUIZ 2 — Jan 29 — Modeling ───────────
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:1,
+    q:"What is the primary purpose of modeling in control systems?",
+    options:["To simplify systems until they are linear","To eliminate nonlinearities","To obtain exact representations of real systems","To create mathematical descriptions of system behavior"], correct:3 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:2,
+    q:"According to Newton's second law for translational motion, force is proportional to:",
+    options:["Acceleration","Momentum","Velocity","Displacement"], correct:0 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:3,
+    q:"What is the golden rule of mechanical modeling emphasized in class?",
+    options:["Linearize first","Always draw the free-body diagram first","Solve equations symbolically","Ignore damping initially"], correct:1 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:4,
+    q:"Why do engineers often use first-order models?",
+    options:["They eliminate nonlinear effects","They are always accurate","They require fewer sensors","They are easy to control and predict"], correct:3 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:5,
+    q:"What physical effect does the damper represent in a mechanical system?",
+    options:["Elastic deformation","External disturbance","Friction or energy dissipation","Stored energy"], correct:2 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:6,
+    q:"Why do engineers solve differential equations in control systems?",
+    options:["To find exact numerical values only","To predict how a system behaves over time","Because calculus is required for accreditation","To practice advanced mathematics"], correct:1 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:7,
+    q:"In control systems, what does a solution of a differential equation primarily tell us?",
+    options:["The system's physical dimensions","The controller gain","The sampling frequency","Whether the system settles, oscillates, or diverges"], correct:3 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:8,
+    q:"What is the main motivation for using the Laplace transform?",
+    options:["It removes noise from signals","It converts calculus problems into algebra problems","It turns nonlinear systems into linear ones","It eliminates differential equations completely"], correct:1 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:9,
+    q:"Which class of systems can be represented by transfer functions?",
+    options:["Linear time-invariant (LTI) systems","Time-varying systems only","All nonlinear systems","Discrete-time systems only"], correct:0 },
+  { quiz:2, qLabel:"Quiz 2 · Jan 29", topic:"Modeling", priority:false, num:10,
+    q:"The characteristic equation of a system is obtained by:",
+    options:["Setting the numerator of the transfer function to zero","Setting the denominator of the transfer function to zero","Differentiating the output","Taking the inverse Laplace transform"], correct:1 },
+
+  // ─────────── QUIZ 3 — Feb 12 — Transfer Functions ───────────
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:1,
+    q:"What is the main advantage of using the Laplace transform in solving differential equations?",
+    options:["It converts differential equations into algebraic equations","It eliminates initial conditions","It makes nonlinear systems linear","It removes the need for transfer functions"], correct:0 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:2,
+    q:"The transfer function is defined under which condition?",
+    options:["Zero initial conditions","Stable poles only","Step input only","Zero damping"], correct:0 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:3,
+    q:"For a first-order system, the time constant represents:",
+    options:["Time for oscillation","Time to reach approximately 63% of final value","The natural frequency","Time to reach 100% of final value"], correct:1 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:4,
+    q:"If the time constant of a first-order system decreases, the system:",
+    options:["Oscillates","Becomes unstable","Responds more quickly","Responds more slowly"], correct:2 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:5,
+    q:"The standard second-order prototype equation is:",
+    options:[
+      "ÿ + 2ζωₙẏ + ωₙ²y = u(t)",
+      "ÿ + ωₙy = u(t)",
+      "ẏ + y = u(t)",
+      "ẏ + ζy = u(t)"], correct:0 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:6,
+    q:"For a second-order system, oscillations occur when:",
+    options:["ζ = 1","0 < ζ < 1","ζ < 0","ζ > 1"], correct:1 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:7,
+    q:"In a second-order system, the real part of complex poles determines:",
+    options:["Time constant only","Oscillation frequency","Damping (decay rate)","Steady-state gain"], correct:2 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:8,
+    q:"An impulse response represents:",
+    options:["System instability","System response to a Dirac delta input","System response to a unit-step input","System behavior for a ramp input"], correct:1 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:9,
+    q:"The impulse response of a system is also the:",
+    options:["Steady-state solution","Inverse Laplace of the transfer function","Characteristic equation","Transfer function"], correct:1 },
+  { quiz:3, qLabel:"Quiz 3 · Feb 12", topic:"Transfer Functions", priority:false, num:10,
+    q:"A state variable must:",
+    options:["Be a derivative of the input","Always be measurable","Be equal to the output","Completely describe the future behavior of the system"], correct:3 },
+
+  // ─────────── QUIZ 4 — Mar 7 — Block Diagrams & Stability ───────────
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:1,
+    q:"The roots of the characteristic equation of matrix A in state space are called:",
+    options:["Poles","Zeros","Eigenvalues","Gains"], correct:2 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:2,
+    q:"If the coefficients of matrix A are real, then the coefficients of the characteristic polynomial are:",
+    options:["Also real","Complex","Always positive","Zero"], correct:0 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:3,
+    q:"A system is considered a feedback control system if:",
+    options:["The output is fed back and compared with the reference","It contains a sensor","It has a plant","It uses Laplace transforms"], correct:0 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:4,
+    q:"In a closed-loop system, the error signal is generated by:",
+    options:["Differentiating the output","Comparing reference input and feedback signal","Multiplying controller and plant","Adding plant and controller outputs"], correct:1 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:5,
+    q:"In a block diagram, each block typically represents:",
+    options:["A transfer function","A differential equation","A sensor only","A disturbance"], correct:0 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:6,
+    q:"When reducing a complicated block diagram, it may be necessary to:",
+    options:["Remove feedback loops","Add poles","Move comparators or branch points","Linearize the system"], correct:2 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:7,
+    q:"In multi-input systems, a disturbance signal:",
+    options:["Improves stability","Is ignored during analysis","Is treated the same as reference input","Adversely affects system performance"], correct:3 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:8,
+    q:"A signal-flow graph (SFG) is:",
+    options:["Used only for mechanical systems","A time-domain plotting tool","A nonlinear modeling tool","An alternative representation of a block diagram"], correct:3 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:9,
+    q:"For a continuous LTI system to be stable:",
+    options:["Poles must be repeated","All poles must be on the imaginary axis","All poles must have negative real parts","At least one pole must be positive"], correct:2 },
+  { quiz:4, qLabel:"Quiz 4 · Mar 7", topic:"Block Diagrams", priority:false, num:10,
+    q:"If any pole of a continuous system has a positive real part, the system is:",
+    options:["Marginally stable","Oscillatory only","Stable","Unstable"], correct:3 },
+
+  // ─────────── QUIZ 5 — Mar 26 — Routh-Hurwitz ⭐ PRIORITY ───────────
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:1,
+    q:"What do the roots of the characteristic equation represent in state-space analysis?",
+    options:["Gains","Eigenvalues","Outputs","Inputs"], correct:1 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:2,
+    q:"The characteristic equation of a system is obtained from:",
+    options:["s + A","B + C","A⁻¹","|sI − A| = 0"], correct:3 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:3,
+    q:"A block diagram primarily represents:",
+    options:["Signal flow and system structure","Numerical solutions","Only time-domain equations","Only nonlinear systems"], correct:0 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:4,
+    q:"In a control system, the comparator performs:",
+    options:["Integration","Addition/subtraction","Differentiation","Multiplication only"], correct:1 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:5,
+    q:"Which component converts output into a measurable signal for feedback?",
+    options:["Plant","Actuator","Controller","Sensor"], correct:3 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:6,
+    q:"A feedback control system is also called:",
+    options:["Open-loop system","Closed-loop system","Static system","Linear system"], correct:1 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:7,
+    q:"The error signal in a feedback system is:",
+    options:["Output only","Input only","Sum of signals","Difference between reference and output"], correct:3 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:8,
+    q:"The Routh-Hurwitz criterion is used to:",
+    options:["Compute transfer functions","Find exact roots","Plot graphs","Determine stability without solving roots"], correct:3 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:9,
+    q:"The Routh-Hurwitz criterion is used to: (variant)",
+    options:["Find exact roots","Plot graphs","Compute transfer functions","Determine stability without solving roots"], correct:3 },
+  { quiz:5, qLabel:"Quiz 5 · Mar 26", topic:"Routh-Hurwitz", priority:true, num:10,
+    q:"If an entire row in the Routh table becomes zero, you should:",
+    options:["Stop analysis","Assume instability","Use an auxiliary equation","Ignore the row"], correct:2 },
+
+  // ─────────── QUIZ 6 — Apr 16 — Design / P/PD ⭐ PRIORITY ───────────
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:1,
+    q:"The main goal of control system design is to:",
+    options:["Solve equations","Adjust system behavior to meet specifications","Remove feedback","Eliminate inputs"], correct:1 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:2,
+    q:"Which of the following is a common design specification?",
+    options:["Current","Voltage","Overshoot","Resistance"], correct:2 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:3,
+    q:"Time-domain design focuses on:",
+    options:["Only steady-state","Only stability","Frequency response","System response over time"], correct:3 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:4,
+    q:"Which metric is NOT a time-domain specification?",
+    options:["Gain margin","Settling time","Overshoot","Rise time"], correct:0 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:5,
+    q:"Frequency-domain design typically uses:",
+    options:["Laplace inverse","Step response","Bode plots","Time constant"], correct:2 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:6,
+    q:"Engineering design tradeoffs imply:",
+    options:["Overshoot can be eliminated without cost","All performance goals can be optimized simultaneously","Improving one aspect may worsen another","Systems are always stable"], correct:2 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:7,
+    q:"Which controller is most common in industry?",
+    options:["Notch","Lag","Lead","PID"], correct:3 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:8,
+    q:"Proportional (P) control primarily:",
+    options:["Predicts future behavior","Eliminates steady-state error completely","Reacts to present error","Integrates error"], correct:2 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:9,
+    q:"Derivative (D) control acts like:",
+    options:["Amplifier","Memory","Accumulator","Predictor"], correct:3 },
+  { quiz:6, qLabel:"Quiz 6 · Apr 16", topic:"Design / Controllers", priority:true, num:10,
+    q:"A PD controller generally:",
+    options:["Eliminates steady-state error","Increases overshoot","Improves damping and reduces overshoot","Reduces damping"], correct:2 },
+
+  // ─────────── QUIZ 7 — Apr 30 — PI/PID & State-Space ⭐ PRIORITY ───────────
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:1,
+    q:"A PI controller is mainly used to:",
+    options:["Reduce overshoot","Improve steady-state error","Increase oscillation","Remove damping"], correct:1 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:2,
+    q:"A downside of PI control is that it:",
+    options:["Reduces steady-state error","Improves damping","Removes poles","Increases rise time"], correct:3 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:3,
+    q:"The main advantage of PID control is:",
+    options:["Removes need for feedback","Combines fast response, stability, and zero steady-state error","Eliminates all dynamics","Simplicity"], correct:1 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:4,
+    q:"Phase-lag controllers act like:",
+    options:["Amplifiers","Oscillators","High-pass filters","Low-pass filters"], correct:3 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:5,
+    q:"In state-space analysis, eigenvalues determine:",
+    options:["Stability","Output","Gain","Input"], correct:0 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:6,
+    q:"A similarity transformation changes:",
+    options:["Eigenvalues","System stability","System stability","Coordinate representation only"], correct:3 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:7,
+    q:"Controllability canonical form (CCF) is mainly used for:",
+    options:["Noise filtering","Stability analysis","Pole placement design","Output measurement"], correct:2 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:8,
+    q:"Observability canonical form (OCF) is useful for:",
+    options:["Stability only","Transfer function reduction","State estimation","Controller design"], correct:2 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:9,
+    q:"Diagonal canonical form (DCF) helps by:",
+    options:["Eliminating outputs","Removing inputs","Decoupling state equations","Coupling system states"], correct:2 },
+  { quiz:7, qLabel:"Quiz 7 · Apr 30", topic:"PI/PID · State-Space", priority:true, num:10,
+    q:"State-feedback control is used to:",
+    options:["Eliminate input","Adjust system poles","Increase disturbance","Remove sensors"], correct:1 },
+];
+
+/* ====================  STATE  ==================== */
+const state = {
+  mode: null,
+  deck: [],
+  idx: 0,
+  correct: 0,
+  wrong: 0,
+  missed: [],
+  startTime: null,
+  locked: false,
+  shuffledOptions: [],
+};
+
+// Build a stable UID per question and an index for lookup.
+QUESTIONS.forEach(q => { q.uid = `${q.quiz}-${q.num}`; });
+const Q_BY_UID = Object.fromEntries(QUESTIONS.map(q => [q.uid, q]));
+
+/* ====================  PERSISTENCE  ==================== */
+const STORE_KEY = 'cs_quiz_state_v1';
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return { mistakes: [], history: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
+      history: Array.isArray(parsed.history) ? parsed.history : [],
+    };
+  } catch (_e) {
+    return { mistakes: [], history: [] };
+  }
+}
+
+function saveStore(store) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+  catch (_e) { /* private mode / quota — silently no-op */ }
+}
+
+function recordMistake(uid) {
+  const s = loadStore();
+  if (!s.mistakes.includes(uid)) {
+    s.mistakes.push(uid);
+    saveStore(s);
+  }
+}
+
+function clearMistake(uid) {
+  const s = loadStore();
+  const i = s.mistakes.indexOf(uid);
+  if (i !== -1) {
+    s.mistakes.splice(i, 1);
+    saveStore(s);
+  }
+}
+
+function recordAttempt(entry) {
+  const s = loadStore();
+  s.history.unshift(entry); // newest first
+  // cap history to 50 entries
+  if (s.history.length > 50) s.history = s.history.slice(0, 50);
+  saveStore(s);
+}
+
+function clearHistory() {
+  const s = loadStore();
+  s.history = [];
+  saveStore(s);
+}
+
+function clearMistakePool() {
+  const s = loadStore();
+  s.mistakes = [];
+  saveStore(s);
+}
+
+/* ====================  UTILS  ==================== */
+function shuffle(a) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function $(id) { return document.getElementById(id); }
+
+function fmtTime(secs) {
+  const m = Math.floor(secs / 60);
+  const s = Math.floor(secs % 60);
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  const day = d.getDate();
+  const hh = d.getHours();
+  const mm = d.getMinutes().toString().padStart(2,'0');
+  const ampm = hh >= 12 ? 'pm' : 'am';
+  const h12 = hh % 12 || 12;
+  return `${m} ${day} · ${h12}:${mm}${ampm}`;
+}
+
+const MODE_LABELS = {
+  cumulative: 'Cumulative · All 7 Quizzes',
+  priority: 'Priority · Last 3 Quizzes',
+  drill: 'Drill · Past Mistakes',
+  missed: 'Drill · This Session',
+};
+
+/* ====================  NAVIGATION  ==================== */
+function show(screen) {
+  ['screenHome','screenQuiz','screenResults'].forEach(id => $(id).classList.add('hidden'));
+  $(screen).classList.remove('hidden');
+}
+
+function startMode(mode) {
+  state.mode = mode;
+  let pool;
+  if (mode === 'cumulative') pool = QUESTIONS;
+  else if (mode === 'priority') pool = QUESTIONS.filter(q => q.priority);
+  else if (mode === 'drill') {
+    // Persistent pool: pull questions whose UIDs are in localStorage.mistakes
+    const persisted = loadStore().mistakes;
+    pool = persisted.map(uid => Q_BY_UID[uid]).filter(Boolean);
+    if (pool.length === 0) {
+      alert('Your mistake pool is empty. Get some questions wrong in another mode first!');
+      return;
+    }
+  }
+  else if (mode === 'missed') pool = state.missed.slice();
+  else pool = QUESTIONS;
+
+  state.deck = shuffle(pool);
+  state.idx = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.missed = []; // session-level missed (always reset)
+  state.startTime = Date.now();
+  state.locked = false;
+
+  $('qTotal').textContent = state.deck.length;
+  $('statCorrect').textContent = '0';
+  $('statWrong').textContent = '0';
+
+  $('footerStatus').textContent =
+    mode === 'cumulative' ? '— Cumulative · Full Coverage —'
+    : mode === 'priority' ? '— Priority Focus · Last 3 Quizzes —'
+    : mode === 'drill' ? '— Drilling Past Mistakes —'
+    : '— Drilling Missed (this session) —';
+
+  show('screenQuiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.deck[state.idx];
+  state.locked = false;
+
+  // shuffle options but track original indices
+  const order = shuffle(q.options.map((_, i) => i));
+  state.shuffledOptions = order;
+
+  $('qCurrent').textContent = state.idx + 1;
+  $('progressFill').style.width = `${((state.idx) / state.deck.length) * 100}%`;
+
+  // meta
+  const metaQ = $('metaQuiz');
+  metaQ.textContent = q.qLabel;
+  metaQ.classList.toggle('priority', !!q.priority);
+  $('metaTopic').textContent = q.topic;
+  $('metaNum').textContent = `— Q${q.num} of original quiz`;
+
+  $('qText').textContent = q.q;
+
+  // build options
+  const list = $('optionsList');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D','E','F'];
+  order.forEach((origIdx, displayIdx) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.dataset.orig = origIdx;
+    btn.dataset.display = displayIdx;
+    btn.innerHTML = `
+      <span class="option-letter">${letters[displayIdx]}</span>
+      <span class="option-text">${q.options[origIdx]}</span>
+    `;
+    btn.addEventListener('click', () => selectOption(origIdx, btn));
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+
+  // reset feedback & buttons
+  $('feedback').classList.add('hidden');
+  $('btnNext').classList.add('hidden');
+  $('btnSkip').classList.remove('hidden');
+}
+
+function selectOption(origIdx, btn) {
+  if (state.locked) return;
+  state.locked = true;
+
+  const q = state.deck[state.idx];
+  const isCorrect = origIdx === q.correct;
+
+  // mark all options
+  document.querySelectorAll('.option').forEach(o => {
+    o.classList.add('locked');
+    const oi = parseInt(o.dataset.orig);
+    if (oi === q.correct) o.classList.add('correct');
+    else if (oi === origIdx) o.classList.add('wrong');
+    else o.classList.add('dim');
+  });
+
+  // feedback
+  const fb = $('feedback');
+  fb.classList.remove('hidden', 'wrong');
+  if (isCorrect) {
+    state.correct++;
+    fb.innerHTML = `<strong>✓ Correct</strong>${q.options[q.correct]}`;
+    // mastery: remove from persistent mistake pool if present
+    clearMistake(q.uid);
+  } else {
+    state.wrong++;
+    state.missed.push({...q, userAnswer: q.options[origIdx]});
+    fb.classList.add('wrong');
+    fb.innerHTML = `<strong>✗ Incorrect — correct answer:</strong>${q.options[q.correct]}`;
+    // persist the mistake for future drill sessions
+    recordMistake(q.uid);
+  }
+
+  $('statCorrect').textContent = state.correct;
+  $('statWrong').textContent = state.wrong;
+
+  $('btnSkip').classList.add('hidden');
+  $('btnNext').classList.remove('hidden');
+  $('btnNext').textContent = state.idx === state.deck.length - 1 ? 'View Results →' : 'Next Question →';
+  $('btnNext').focus();
+}
+
+function nextQuestion() {
+  if (state.idx >= state.deck.length - 1) {
+    showResults();
+    return;
+  }
+  state.idx++;
+  renderQuestion();
+}
+
+function skipQuestion() {
+  if (state.locked) return;
+  // count as wrong, record as missed (session + persistent)
+  const q = state.deck[state.idx];
+  state.wrong++;
+  state.missed.push({...q, userAnswer: '(skipped)'});
+  recordMistake(q.uid);
+  $('statWrong').textContent = state.wrong;
+  nextQuestion();
+}
+
+/* ====================  RESULTS  ==================== */
+function showResults() {
+  const total = state.deck.length;
+  const pct = Math.round((state.correct / total) * 100);
+  const elapsed = (Date.now() - state.startTime) / 1000;
+
+  $('resCorrect').textContent = state.correct;
+  $('resTotal').textContent = total;
+  $('resPct').textContent = `${pct}% accuracy`;
+  $('resStatCorrect').textContent = state.correct;
+  $('resStatWrong').textContent = state.wrong;
+  $('resStatTime').textContent = fmtTime(elapsed);
+
+  // motivational message based on score
+  let msg;
+  if (pct === 100) msg = "Flawless. The plant is fully under control.";
+  else if (pct >= 90) msg = "Excellent — system is well damped, just minor steady-state error to clean up.";
+  else if (pct >= 75) msg = "Solid response. A bit of overshoot in spots, but tracking the reference well.";
+  else if (pct >= 60) msg = "On the right trajectory. Drill the missed ones and tighten the loop.";
+  else if (pct >= 40) msg = "Marginal stability detected. Run another pass focused on the gaps.";
+  else msg = "The system needs more gain in study mode. Drill the missed set and try again.";
+  $('resMsg').textContent = msg;
+
+  // missed list
+  const ms = $('missedSection');
+  const ml = $('missedList');
+  if (state.missed.length === 0) {
+    ms.classList.add('hidden');
+  } else {
+    ms.classList.remove('hidden');
+    ml.innerHTML = state.missed.map((m, i) => `
+      <div class="missed-item">
+        <div class="missed-q"><span class="missed-num">${m.qLabel} · Q${m.num}</span>${m.q}</div>
+        <div class="missed-pair">
+          <div class="missed-row">
+            <span class="missed-row-tag you">Your ans</span>
+            <span class="missed-row-text">${m.userAnswer}</span>
+          </div>
+          <div class="missed-row">
+            <span class="missed-row-tag ans">Correct</span>
+            <span class="missed-row-text">${m.options[m.correct]}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // toggle "Drill Missed" button
+  $('btnRetryMissed').disabled = state.missed.length === 0;
+
+  // log this attempt to persistent history (skip for the in-session 'missed' drill to avoid noise)
+  if (state.mode !== 'missed') {
+    recordAttempt({
+      date: new Date().toISOString(),
+      mode: state.mode,
+      total: total,
+      correct: state.correct,
+      wrong: state.wrong,
+      pct: pct,
+      durationSec: Math.round(elapsed),
+    });
+  }
+
+  show('screenResults');
+}
+
+/* ====================  EVENTS  ==================== */
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    if (card.classList.contains('disabled')) return;
+    startMode(card.dataset.mode);
+  });
+});
+
+$('btnNext').addEventListener('click', nextQuestion);
+$('btnSkip').addEventListener('click', skipQuestion);
+$('btnExit').addEventListener('click', () => {
+  if (confirm('Exit current quiz? Progress will be lost.')) {
+    refreshHomeStats();
+    show('screenHome');
+  }
+});
+$('btnRetryAll').addEventListener('click', () => startMode(state.mode));
+$('btnRetryMissed').addEventListener('click', () => {
+  if (state.missed.length === 0) return;
+  // capture missed before reset
+  const missedCopy = state.missed.map(m => ({...m}));
+  state.missed = missedCopy;
+  startMode('missed');
+});
+$('btnHome').addEventListener('click', () => {
+  refreshHomeStats();
+  show('screenHome');
+});
+
+// keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  // Esc closes whichever modal is open
+  if (e.key === 'Escape') {
+    if (!$('importModal').classList.contains('hidden')) { closeImport(); return; }
+    if (!$('historyModal').classList.contains('hidden')) { closeHistory(); return; }
+  }
+  if ($('screenQuiz').classList.contains('hidden')) return;
+  if (state.locked && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    nextQuestion();
+    return;
+  }
+  if (!state.locked) {
+    const map = {'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3,'A':0,'B':1,'C':2,'D':3};
+    if (e.key in map) {
+      const btns = document.querySelectorAll('.option');
+      const target = btns[map[e.key]];
+      if (target) target.click();
+    }
+  }
+});
+
+/* ====================  HOME STATS  ==================== */
+function refreshHomeStats() {
+  const s = loadStore();
+  const poolCount = s.mistakes.length;
+  const sessionCount = s.history.length;
+  const best = s.history.length
+    ? Math.max(...s.history.map(h => h.pct))
+    : null;
+
+  $('drillCount').textContent = poolCount;
+  $('tbSessions').textContent = sessionCount;
+  $('tbPool').textContent = poolCount;
+  $('tbBest').textContent = best === null ? '—' : `${best}%`;
+
+  // Header meta
+  const meta = $('headerMeta');
+  if (poolCount > 0) {
+    meta.innerHTML = `
+      <span class="header-meta-line">7 quizzes · 70 questions</span>
+      <span class="header-meta-line"><strong>${poolCount} in mistake pool</strong></span>`;
+  } else {
+    meta.innerHTML = `
+      <span class="header-meta-line">7 quizzes loaded</span>
+      <span class="header-meta-line"><strong>70 questions ready</strong></span>`;
+  }
+
+  // Disable drill card if pool is empty
+  const drillCard = $('modeCardDrill');
+  if (poolCount === 0) drillCard.classList.add('disabled');
+  else drillCard.classList.remove('disabled');
+}
+
+/* ====================  HISTORY MODAL  ==================== */
+function openHistory() {
+  renderHistory();
+  $('historyModal').classList.remove('hidden');
+}
+function closeHistory() {
+  $('historyModal').classList.add('hidden');
+}
+function renderHistory() {
+  const s = loadStore();
+  const body = $('historyBody');
+  const info = $('historyFootInfo');
+  if (s.history.length === 0) {
+    body.innerHTML = `<div class="history-empty">No attempts logged yet.<br><span style="font-size:13px;">Run a quiz to start your record.</span></div>`;
+    info.textContent = '— Stored locally on this device —';
+    return;
+  }
+  // summary
+  const avg = Math.round(s.history.reduce((a,b) => a + b.pct, 0) / s.history.length);
+  info.textContent = `${s.history.length} attempts logged · Avg ${avg}% · Stored locally`;
+
+  body.innerHTML = s.history.map(h => {
+    const pctClass = h.pct >= 80 ? 'high' : h.pct >= 60 ? 'mid' : 'low';
+    return `
+      <div class="history-row">
+        <div class="history-date">${fmtDate(h.date)}</div>
+        <div class="history-mode">
+          ${MODE_LABELS[h.mode] || h.mode}
+          <span class="history-mode-tag ${h.mode}">${h.mode}</span>
+        </div>
+        <div class="history-score">${h.correct}/${h.total}</div>
+        <div class="history-pct ${pctClass}">${h.pct}%</div>
+      </div>`;
+  }).join('');
+}
+
+$('btnOpenHistory').addEventListener('click', openHistory);
+$('btnCloseHistory').addEventListener('click', closeHistory);
+$('historyModal').addEventListener('click', (e) => {
+  if (e.target === $('historyModal')) closeHistory();
+});
+$('btnClearHistory').addEventListener('click', () => {
+  if (!confirm('Clear all attempt history? This cannot be undone.')) return;
+  clearHistory();
+  refreshHomeStats();
+  renderHistory();
+});
+$('btnClearPool').addEventListener('click', () => {
+  if (!confirm('Clear your mistake pool? You will lose track of which questions you previously got wrong.')) return;
+  clearMistakePool();
+  refreshHomeStats();
+});
+
+/* ====================  EXPORT / IMPORT  ==================== */
+function exportBackup() {
+  const s = loadStore();
+  const payload = {
+    app: 'control_systems_quiz',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    mistakes: s.mistakes,
+    history: s.history,
+  };
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,16).replace(/[:T]/g, '-');
+  a.href = url;
+  a.download = `cs-quiz-backup-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function openImport() {
+  $('importText').value = '';
+  $('importStatus').textContent = '';
+  $('importStatus').style.color = '';
+  $('importModal').classList.remove('hidden');
+  setTimeout(() => $('importText').focus(), 100);
+}
+function closeImport() {
+  $('importModal').classList.add('hidden');
+}
+function applyImport() {
+  const raw = $('importText').value.trim();
+  const status = $('importStatus');
+  if (!raw) {
+    status.textContent = 'Paste a backup first.';
+    status.style.color = 'var(--crimson)';
+    return;
+  }
+  let parsed;
+  try { parsed = JSON.parse(raw); }
+  catch (_e) {
+    status.textContent = 'Invalid JSON — check the paste.';
+    status.style.color = 'var(--crimson)';
+    return;
+  }
+  if (!parsed || parsed.app !== 'control_systems_quiz') {
+    status.textContent = 'This backup does not look like a Control Systems Quiz export.';
+    status.style.color = 'var(--crimson)';
+    return;
+  }
+
+  const incoming = {
+    mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
+    history: Array.isArray(parsed.history) ? parsed.history : [],
+  };
+  const current = loadStore();
+
+  // MERGE mistakes — union, but only keep UIDs that match real questions
+  const validUIDs = new Set(QUESTIONS.map(q => q.uid));
+  const mergedMistakes = Array.from(new Set([...current.mistakes, ...incoming.mistakes]))
+    .filter(uid => validUIDs.has(uid));
+
+  // MERGE history — combine, dedupe by (date+mode+correct+total), sort newest first
+  const seen = new Set();
+  const allHistory = [...current.history, ...incoming.history];
+  const mergedHistory = [];
+  for (const h of allHistory) {
+    if (!h || !h.date) continue;
+    const key = `${h.date}|${h.mode}|${h.correct}|${h.total}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    mergedHistory.push(h);
+  }
+  mergedHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (mergedHistory.length > 50) mergedHistory.length = 50;
+
+  saveStore({ mistakes: mergedMistakes, history: mergedHistory });
+
+  const addedMistakes = mergedMistakes.length - current.mistakes.length;
+  const addedHistory = mergedHistory.length - current.history.length;
+  status.textContent = `✓ Merged. +${Math.max(0,addedMistakes)} mistakes, +${Math.max(0,addedHistory)} sessions.`;
+  status.style.color = 'var(--teal)';
+
+  refreshHomeStats();
+  renderHistory();
+  setTimeout(closeImport, 1400);
+}
+
+$('btnExport').addEventListener('click', exportBackup);
+$('btnImport').addEventListener('click', () => { closeHistory(); openImport(); });
+$('btnCloseImport').addEventListener('click', closeImport);
+$('btnApplyImport').addEventListener('click', applyImport);
+$('importModal').addEventListener('click', (e) => {
+  if (e.target === $('importModal')) closeImport();
+});
+
+// initial refresh
+refreshHomeStats();
+
+</script>
+</body>
+</html>
